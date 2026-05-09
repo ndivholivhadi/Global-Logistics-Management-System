@@ -1,0 +1,183 @@
+﻿@model GlobalLogisticsManagementSystem.Models.ServiceRequest
+@{
+    ViewData["Title"] = "New Service Request";
+    var contract = ViewBag.Contract as GlobalLogisticsManagementSystem.Models.Contract;
+}
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a asp-controller="Contracts" asp-action="Index">Contracts</a>
+        </li>
+        <li class="breadcrumb-item">
+            <a asp-controller="Contracts" asp-action="Details" asp-route-id="@Model.ContractId">
+                Contract #@Model.ContractId
+            </a>
+        </li>
+        <li class="breadcrumb-item active">New Service Request</li>
+    </ol>
+</nav>
+
+<div class="d-flex justify-content-between align-items-start mb-4">
+    <div>
+        <h1 class="h3 mb-1">New Service Request</h1>
+        @if (contract != null)
+        {
+            <p class="text-muted small mb-0">
+                For <strong>@contract.Client?.Name</strong>
+                — Contract #@contract.Id
+                — Service Level: @contract.ServiceLevel
+                <span class="badge bg-success ms-1">@contract.Status</span>
+            </p>
+        }
+    </div>
+</div>
+
+<div class="row justify-content-start">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2 mb-3"></div>
+
+                <form asp-action="Create" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden" asp-for="ContractId" />
+
+                    <div class="mb-4">
+                        <label asp-for="Description" class="form-label fw-semibold">
+                            Description <span class="text-danger">*</span>
+                        </label>
+                        <textarea asp-for="Description"
+                                  class="form-control"
+                                  rows="3"
+                                  placeholder="Describe the service being requested — e.g. Cross-border road freight, Johannesburg to Nairobi"></textarea>
+                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-2">
+                        <p class="fw-semibold mb-3">
+                            Cost &amp; Currency
+                            <span class="text-muted fw-normal small ms-1">
+                                — ZAR is calculated automatically from the live exchange rate
+                            </span>
+                        </p>
+
+                        <div class="row g-3 align-items-end">
+
+                            <div class="col-md-5">
+                                <label asp-for="CostUSD" class="form-label fw-semibold">
+                                    Amount (USD $) <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input asp-for="CostUSD"
+                                           id="costUSD"
+                                           type="number"
+                                           step="0.01"
+                                           min="0"
+                                           class="form-control"
+                                           placeholder="0.00" />
+                                </div>
+                                <span asp-validation-for="CostUSD" class="text-danger small"></span>
+                            </div>
+
+
+                            <div class="col-md-2 text-center pb-1">
+                                <span class="fs-4 text-muted">&#8594;</span>
+                            </div>
+
+
+                            <div class="col-md-5">
+                                <label class="form-label fw-semibold">Estimated Cost (ZAR R)</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">R</span>
+                                    <input id="costZAR"
+                                           type="text"
+                                           class="form-control font-monospace"
+                                           readonly
+                                           placeholder="—"
+                                           style="background-color:#f8f9fa;color:#198754;font-weight:600;" />
+                                </div>
+                                <div id="rateHint" class="form-text text-muted mt-1">
+                                    Enter a USD amount to see the ZAR equivalent
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info small py-2 mt-3">
+                        <strong>Note:</strong> The final ZAR cost is recalculated on the server when
+                        you submit, using the current live exchange rate. The preview above is for
+                        reference only.
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4 pt-3 border-top">
+                        <button type="submit" class="btn btn-dark fw-semibold">
+                            Submit Service Request
+                        </button>
+                        <a asp-controller="Contracts"
+                               asp-action="Details"
+                               asp-route-id="@Model.ContractId"
+                               class="btn btn-outline-secondary">
+                            Cancel
+                        </a>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let debounceTimer;
+
+        const costInput = document.getElementById('costUSD');
+        const zarOutput = document.getElementById('costZAR');
+        const rateHint  = document.getElementById('rateHint');
+
+        costInput.addEventListener('input', function () {
+            clearTimeout(debounceTimer);
+
+            const amount = parseFloat(this.value);
+
+            if (isNaN(amount) || amount <= 0) {
+                zarOutput.value = '';
+                zarOutput.style.color = '#6c757d';
+                rateHint.textContent = 'Enter a USD amount to see the ZAR equivalent';
+                return;
+            }
+
+            zarOutput.value = 'Calculating...';
+            zarOutput.style.color = '#6c757d';
+
+            debounceTimer = setTimeout(async () => {
+                try {
+                    const response = await fetch(`/ServiceRequests/GetRate?amountUSD=${amount}`);
+
+                    if (!response.ok) throw new Error('API returned an error');
+
+                    const data = await response.json();
+
+                    zarOutput.value = data.zarAmount.toFixed(2);
+                    zarOutput.style.color = '#198754'; 
+
+                    rateHint.textContent =
+                        `Live rate: $1 USD = R ${data.rate.toFixed(4)} — preview only, recalculated on submit`;
+                    rateHint.style.color = '#6c757d';
+
+                } catch (error) {
+                    zarOutput.value = 'Unavailable';
+                    zarOutput.style.color = '#dc3545';
+                    rateHint.textContent = 'Could not fetch live rate. The server will calculate it on submit.';
+                    rateHint.style.color = '#dc3545';
+                }
+            }, 500);
+        });
+    </script>
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

@@ -1,0 +1,73 @@
+﻿@model GlobalLogisticsManagementSystem.Models.Contract
+@{
+    ViewData["Title"] = "Send Contract to Client";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">Send Contract to Client</h1>
+        <p class="text-muted small mb-0">Create a contract and upload the agreement PDF for the client to sign.</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">Back to Contracts</a>
+</div>
+
+<div class="row justify-content-start">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2 mb-3"></div>
+
+                <form asp-action="Create" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+                        <label asp-for="ClientId" class="form-label fw-semibold">Client <span class="text-danger">*</span></label>
+                        <select asp-for="ClientId" asp-items="ViewBag.Clients" class="form-select">
+                            <option value=""> Select a Client —</option>
+                        </select>
+                        <span asp-validation-for="ClientId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="StartDate" class="form-label fw-semibold">Start Date <span class="text-danger">*</span></label>
+                        <input asp-for="StartDate" type="date" class="form-control" />
+                        <span asp-validation-for="StartDate" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="EndDate" class="form-label fw-semibold">End Date <span class="text-danger">*</span></label>
+                        <input asp-for="EndDate" type="date" class="form-control" />
+                        <span asp-validation-for="EndDate" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="ServiceLevel" class="form-label fw-semibold">Service Level <span class="text-danger">*</span></label>
+                        <input asp-for="ServiceLevel" class="form-control" placeholder="e.g., Premium, Standard, Basic" />
+                        <span asp-validation-for="ServiceLevel" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="contractTemplate" class="form-label fw-semibold">Contract Agreement PDF</label>
+                        <input type="file" name="contractTemplate" id="contractTemplate" accept=".pdf" class="form-control" />
+                        <div class="form-text text-muted">Upload the contract template for the client to download and sign. PDF files only.</div>
+                    </div>
+
+                    <div class="alert alert-info small py-2">
+                        <strong>Workflow:</strong> Once created (status: <em>Draft</em>), the client will be able to download this contract, sign it, and upload the signed copy. Creating a service request will activate the contract.
+                    </div>
+
+                    <div class="d-flex gap-2 mt-3 pt-3 border-top">
+                        <button type="submit" class="btn btn-dark fw-semibold">Send Contract to Client</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

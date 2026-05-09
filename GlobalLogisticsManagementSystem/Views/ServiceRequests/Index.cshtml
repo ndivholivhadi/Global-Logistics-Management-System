@@ -1,0 +1,97 @@
+﻿@model IEnumerable<GlobalLogisticsManagementSystem.Models.ServiceRequest>
+@{
+    ViewData["Title"] = "Service Requests";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">Service Requests</h1>
+        <p class="text-muted small mb-0">@Model.Count() request@(Model.Count() == 1 ? "" : "s") total</p>
+    </div>
+    @if (User.IsInRole("LogisticsManager"))
+    {
+        <a asp-action="VerifyRates" class="btn btn-secondary">Verify Currency Rates</a>
+    }
+</div>
+
+@if (Model.Any())
+{
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body py-3">
+                    <div class="fs-3 fw-bold text-dark">@Model.Count()</div>
+                    <div class="text-muted small">Total Requests</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body py-3">
+                    <div class="fs-3 fw-bold" style="color:#1a5fa8">$@Model.Sum(r => r.CostUSD).ToString("N2")</div>
+                    <div class="text-muted small">Total (USD)</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body py-3">
+                    <div class="fs-3 fw-bold text-success">R @Model.Sum(r => r.CostZAR).ToString("N2")</div>
+                    <div class="text-muted small">Total (ZAR)</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body py-3">
+                    <div class="fs-3 fw-bold text-warning">@Model.Count(r => r.Status == "Pending")</div>
+                    <div class="text-muted small">Pending</div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+
+                    <th>Contract</th>
+                    <th>Client</th>
+                    <th>Description</th>
+                    <th>Cost (USD)</th>
+                    <th>Cost (ZAR)</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-5">
+                            No service requests yet. Create one from a contract's detail page.
+                        </td>
+                    </tr>
+                }
+                @foreach (var r in Model)
+                {
+                    <tr>
+
+                        <td>
+                            <a asp-controller="Contracts" asp-action="Details"
+                               asp-route-id="@r.ContractId"
+                               class="fw-semibold text-decoration-none text-dark">@r.ContractId</a>
+                        </td>
+                        <td class="text-muted small">@r.Contract?.Client?.Name</td>
+                        <td>@r.Description</td>
+                        <td class="font-monospace">$@r.CostUSD.ToString("N2")</td>
+                        <td class="font-monospace text-success fw-semibold">R @r.CostZAR.ToString("N2")</td>
+                        <td><span class="badge bg-warning text-dark">@r.Status</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,95 @@
+﻿@model GlobalLogisticsManagementSystem.Models.LoginViewModel
+@{
+    ViewData["Title"] = "Sign in";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sign in — GLMS</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <style>
+            body {
+                background: #f0f2f5;
+                min-height: 100vh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .login-card { width: 100%; max-width: 420px; }
+            .brand-badge {
+                background: #e6e;
+                color: #000;
+                border-radius: 10px;
+                padding: 8px 18px;
+                font-weight: 700;
+                letter-spacing: .05em;
+                display: inline-block;
+                margin-bottom: 1rem;
+            }
+    </style>
+</head>
+<body>
+    <div class="login-card mx-auto px-3">
+
+        <div class="text-center mb-2">
+            <span class="brand-badge">GLMS</span>
+            <p class="text-muted small">Global Logistics Management System</p>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h1 class="h5 mb-4 fw-semibold text-center">Sign in to your account</h1>
+
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+                <form asp-action="Login" asp-controller="Account" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label small fw-semibold"></label>
+                        <input asp-for="Email" class="form-control" autofocus placeholder="you@company.co.za" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Password" class="form-label small fw-semibold"></label>
+                        <input asp-for="Password" class="form-control" placeholder="Password" />
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4 form-check">
+                        <input asp-for="RememberMe" class="form-check-input" />
+                        <label asp-for="RememberMe" class="form-check-label small">Remember me</label>
+                    </div>
+
+                    <button type="submit" class="btn btn-dark w-100 fw-semibold">Sign in</button>
+                </form>
+
+                <div class="d-flex align-items-center my-3">
+                    <hr class="flex-fill" />
+                    <span class="px-2 text-muted small">or</span>
+                    <hr class="flex-fill" />
+                </div>
+                <a asp-controller="Account" asp-action="RegisterClient"
+                       class="btn btn-outline-secondary w-100">
+                    New client? Register here
+                </a>
+            </div>
+        </div>
+
+        <p class="text-center text-muted small mt-3">
+            Finance Admin or Logistics Manager?
+            Contact your system administrator for account access.
+        </p>
+
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+</body>
+</html>

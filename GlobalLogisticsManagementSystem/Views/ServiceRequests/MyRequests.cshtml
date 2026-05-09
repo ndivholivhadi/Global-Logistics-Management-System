@@ -1,0 +1,142 @@
+﻿@model IEnumerable<GlobalLogisticsManagementSystem.Models.ServiceRequest>
+
+@{
+    ViewData["Title"] = "My Service Requests";
+
+    // Safe totals
+    var totalRequests = Model?.Count() ?? 0;
+    var pendingRequests = Model?.Count(r => r.Status == "Pending") ?? 0;
+    var totalUsd = Model?.Sum(r => r.CostUSD) ?? 0;
+    var totalZar = Model?.Sum(r => r.CostZAR) ?? 0;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">My Service Requests</h1>
+        <p class="text-muted small mb-0">
+            Tracking @totalRequests request@(totalRequests == 1 ? "" : "s") across your contracts
+        </p>
+    </div>
+</div>
+
+@if (Model == null || !Model.Any())
+{
+    <div class="card border-0 shadow-sm">
+        <div class="card-body text-center py-5 text-muted">
+            <p>No service requests found for your contracts yet.</p>
+            <p class="small">
+                Service requests are raised by your logistics manager.
+                Contact them for assistance.
+            </p>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row g-3 mb-4">
+
+        <!-- Total Requests -->
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body py-3">
+                    <div class="fs-3 fw-bold text-dark">@totalRequests</div>
+                    <div class="text-muted small">Total Requests</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pending -->
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body py-3">
+                    <div class="fs-3 fw-bold text-warning">@pendingRequests</div>
+                    <div class="text-muted small">Pending</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total USD -->
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body py-3">
+                    <div class="fs-3 fw-bold" style="color:#1a5fa8">
+                        $@totalUsd.ToString("N2")
+                    </div>
+                    <div class="text-muted small">Total (USD)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total ZAR -->
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body py-3">
+                    <div class="fs-3 fw-bold text-success">
+                        R@(totalZar.ToString("N2"))
+                    </div>
+                    <div class="text-muted small">Total (ZAR)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+
+                        <th>Contract No.</th>
+                        <th>Description</th>
+                        <th>Cost (USD)</th>
+                        <th>Cost (ZAR)</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var r in Model)
+                    {
+        
+                        var statusClass = r.Status switch
+                        {
+                            "Pending" => "bg-warning text-dark",
+                            "InProgress" => "bg-info text-dark",
+                            "Completed" => "bg-success",
+                            "Cancelled" => "bg-danger",
+                            _ => "bg-secondary"
+                        };
+
+                        <tr>
+
+                            <td>
+                                <a asp-controller="Contracts"
+                                       asp-action="Details"
+                                       asp-route-id="@r.ContractId"
+                                       class="fw-semibold text-decoration-none text-dark">
+                                    #@r.ContractId
+                                </a>
+                            </td>
+
+                            <td>@r.Description</td>
+
+                            <td class="font-monospace">
+                                $@r.CostUSD.ToString("N2")
+                            </td>
+
+                            <td class="font-monospace text-success fw-semibold">
+                                R@(r.CostZAR.ToString("N2"))
+                            </td>
+
+                            <td>
+                                <span class="badge @statusClass">
+                                    @r.Status
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
